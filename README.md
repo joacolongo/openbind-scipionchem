@@ -162,11 +162,15 @@ validation on the archive.
 
 The consensus run is deliberately strict: a molecule only gets a consensus pose
 if at least two of the six cofolding methods agree within the RMSD cutoff. For
-26 of the 400 ligands no cluster met that bar, so the submission falls back,
+**25** of the 400 ligands no cluster met that bar, so the submission falls back,
 in order, to the medoid of the single best-supported method for that molecule
 and finally to a Gnina/SCORCH-rescored top pose. `--fill_csv` takes the
 fallback tables in priority order and only touches molecules the previous
 tables left unfilled, so the strict consensus always wins where it exists.
+
+375 ligands therefore had a consensus pose available and 374 were submitted:
+the one difference is `blind_challenge_084`, whose consensus pose was rejected
+by the stereochemistry gate (section 7.4) and replaced by its Protenix medoid.
 
 ### 7.2 Command
 
@@ -211,6 +215,14 @@ whole set immediately before zipping.
 | had at least one pose rejected by the gate | 1 |
 | recovered with another (next-ranked or fallback) pose | 1 |
 | left with no passing pose | 0 |
+
+The single rejection was **`blind_challenge_084`**. Its consensus pose
+(`blind_challenge_084_84_6.sdf`) was not a marginal one — two methods agreed on
+it with a cluster RMSD of 0.64 Å — but it carried an inverted tetrahedral
+centre with respect to the input SMILES, so the scorer would have zeroed the
+compound whatever its RMSD. The gate discarded it and the molecule fell through
+to its Protenix medoid (`blind_challenge_084_84_1.sdf`), which is what was
+submitted. No geometric or consensus criterion would have caught this.
 
 `--stereo_fallback` was passed as a safety net but was never needed: the gate's
 final pass confirmed that **every pose in the submission passes
