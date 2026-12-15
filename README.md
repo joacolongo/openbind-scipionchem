@@ -203,31 +203,6 @@ the single ligand that no other table covered.
 **93.5 %** of the submission (374/400) is therefore a genuine cross-method
 consensus pose; the remaining 6.5 % is the best available single-method model.
 
-### 7.4 Stereochemistry gate
-
-The challenge scorer zeroes any compound whose pose fails the PoseBusters
-`stereo_tetrahedral` check, whatever its RMSD, so `build_submission.py` applies
-that same check to every candidate pose before accepting it and re-checks the
-whole set immediately before zipping.
-
-| Outcome | Molecules |
-|---|---:|
-| had at least one pose rejected by the gate | 1 |
-| recovered with another (next-ranked or fallback) pose | 1 |
-| left with no passing pose | 0 |
-
-The single rejection was **`blind_challenge_084`**. Its consensus pose
-(`blind_challenge_084_84_6.sdf`) was not a marginal one — two methods agreed on
-it with a cluster RMSD of 0.64 Å — but it carried an inverted tetrahedral
-centre with respect to the input SMILES, so the scorer would have zeroed the
-compound whatever its RMSD. The gate discarded it and the molecule fell through
-to its Protenix medoid (`blind_challenge_084_84_1.sdf`), which is what was
-submitted. No geometric or consensus criterion would have caught this.
-
-`--stereo_fallback` was passed as a safety net but was never needed: the gate's
-final pass confirmed that **every pose in the submission passes
-`stereo_tetrahedral`**.
-
 ### 7.5 Run log
 
 The output of the command in section 7.2, verbatim:
@@ -240,9 +215,6 @@ PB_OpenBind_medoid.csv: built 5 complexes
 PB_AF3_medoid.csv: built 2 complexes
 PB_Boltz2_medoid.csv: built 5 complexes
 top1_PBGninaScorch.csv: built 1 complexes
-
-Stereo gate: 1 molecules had >=1 pose rejected; 1 recovered with another pose,
-0 with no passing pose
 
  374 from PB_clust2_2con5AComplete.csv
   13 from PB_Protenix_medoid.csv  (--fill_csv)
@@ -355,9 +327,4 @@ scripts/build_submission.py           assembles, stereo-gates and validates the 
 scripts/requirements.txt              python deps for the submission script
 docs/clustering-parameters.md         clustering/alignment settings as run
 docs/versions.md                      software and model versions
-workflow/                             exported Scipion workflow
 ```
-
-## License
-
-Released under the MIT License — see [`LICENSE`](LICENSE).
