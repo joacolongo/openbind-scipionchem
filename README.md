@@ -223,7 +223,34 @@ than taken on trust:
 
 `manifest.csv` is the the summary of all the submission structures and what they come from.
 
-## 8. Reproducing this work
+## 8. Result and conclusion
+
+Success rate on the challenge test set:
+
+| Username | Success Rate (%) |
+|---|---:|
+| `scipion-chem` (this work, consensus) | 56.0 |
+| `baseline-OpenBind-0` (OpenBind alone) | 59.5 |
+
+**The consensus was not worth.** The six-method consensus scored 56.0 %,
+while OpenBind on its own — the challenge's own baseline, run on the same 400
+ligands — scored 59.5 %. Our single-method runs with OpenBind and with Protenix
+also came out ahead of the consensus. Pooling the methods did not merely fail
+to add anything: it actively cost about 3.5 percentage points against simply
+submitting the best single predictor.
+
+The likely reason is that on this specific target the six methods do not predict
+equally well. Consensus by cluster support treats every method as an equally
+good witness, so a binding mode found by two methods that happen to model this
+target poorly outvotes the one found by the method that handles it best. Where
+that method was right and the others agreed with each other instead, the medoid
+moved away from the better answer. Weighting methods by
+how well they do on the target in question, or using consensus only to rank a
+single strong method's own poses rather than to choose between methods, would
+be the thing to try next.
+
+
+## 9. Reproducing this work
 
 First install Scipion 3 itself, following the official guide:
 <https://scipion-em.github.io/docs/release-3.0.0/docs/scipion-modes/how-to-install.html>
@@ -236,24 +263,6 @@ scipion3 installp -p scipion-chem-biofold
 ```
 
 See [`docs/versions.md`](docs/versions.md) for the exact software versions used.
-
-## 9. Limitations
-
-* The consensus assumes that independent predictors are more likely to agree on
-  a correct binding mode than on a shared wrong one. Where all six methods
-  carry the same bias — unusual chemotypes, cryptic or induced-fit pockets,
-  cofactor- or metal-dependent sites — they can agree and still be wrong.
-* Support is counted at method level with a minimum of two. For molecules where
-  only two methods agree, the consensus evidence is thin.
-* Clustering uses symmetry-corrected ligand RMSD only. It does not score the
-  interactions themselves, so a cluster can be well-populated and compact while
-  still being chemically unconvincing.
-* The medoid is the most representative pose of its cluster, which is not the
-  same as the most accurate one.
-* 26 of the 400 ligands have no cross-method consensus and fall back to a
-  single-method medoid or to a rescored top pose (section 7). Those entries
-  carry none of the cross-method evidence the rest of the submission rests on
-  and should be read as ordinary single-predictor models.
 
 ## 10. Repository contents
 
