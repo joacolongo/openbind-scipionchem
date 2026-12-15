@@ -1,0 +1,8 @@
+# Dependencies of build_submission.py only.
+# The pipeline itself runs inside Scipion; see ../docs/versions.md for those versions.
+rdkit==2024.3.5
+pandas==2.0.0
+numpy==1.24.4
+posebusters==0.6.3
+# optional: only needed if --test_csv is given as an hf:// URL instead of a local file
+# huggingface_hub

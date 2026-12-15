@@ -1,0 +1,30 @@
+# Scipion runtime
+Runs/
+Logs/
+Tmp/
+*.sqlite
+*.sqlite-journal
+settings
+project.sqlite
+
+# Large structural data — keep the repo to method and parameters
+*.cif
+*.mmcif
+*.pdb.gz
+*.sdf.gz
+*.tar.gz
+*.zip
+poses/
+submission/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
