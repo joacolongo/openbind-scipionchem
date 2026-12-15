@@ -29,7 +29,7 @@ All six are driven by `scipion-chem-biofold` protocols
 |---|---|---|---|
 | OpenBind | OpenFold3 with the OpenBind weights `of3-ob-2025-06-30-174k.pt` | `protocol_openbind_cofolding.py` | installed outside the plugin (`OPENBIND_HOME`) |
 | Protenix | 2.0.0 | `protocol_protenix_cofolding.py` | |
-| AlphaFold 3 | source checkout, run from `ALPHAFOLD3_HOME/run_alphafold.py` | `protocol_alphafold3_cofolding.py` | installed outside the plugin, own conda env `alphafold3` |
+| AlphaFold 3 | 3.0.5| `protocol_alphafold3_cofolding.py` | installed outside the plugin (`AF3_HOME`)|
 | Boltz-2 | 2.2.1 | `protocol_boltz_cofolding.py` | |
 | Chai-1 | 0.6.1 | `protocol_chai_cofolding.py` | |
 | IntelliFold | 2.0.2 | `protocol_intellifold_cofolding.py` | |

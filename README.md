@@ -8,7 +8,9 @@ Method report for our entry to the **OpenBind Blind Challenge 1**
 400 protein–ligand complexes. The submitted archive and its per-molecule
 provenance are in [`submission/`](submission/); section 7 reports the results.
 
-**Summary of the approach.** Rather than relying on a single structure
+**CONSENSUS COFOLDING APPROACH using Scipion-chem.** 
+
+Rather than relying on a single structure
 predictor, we build a large consensus ensemble: every ligand is co-folded with
 the receptor by six independent cofolding methods, each run with three random
 seeds and five samples per seed. The resulting poses are filtered for physical
@@ -37,16 +39,16 @@ GUI/CLI protocols rather than a set of ad-hoc scripts.
         └── IntelliFold ┘
         │
         ▼
-  pose validation      PoseBusters + stereochemistry check
+  pose validation             PoseBusters + stereochemistry check
         │
         ▼
-  receptor superposition   all models aligned to PDB 29HN
+  receptor superposition      all models aligned to PDB 29HN
         │
         ▼
-  cross-method clustering  hierarchical, complete linkage, 2.5 Å RMSD
+  cross-method clustering     hierarchical, complete linkage, 2.5 Å RMSD
         │
         ▼
-  representative selection  medoid, one pose per molecule
+  representative selection    medoid, one pose per molecule
         │
         ▼
   400 submitted complexes
@@ -61,7 +63,7 @@ cofolding methods, all driven by the protocols in `scipion-chem-biofold`:
 |---|---|---|
 | OpenBind | OpenFold3 + OpenBind weights (`of3-ob-2025-06-30-174k`) | `protocol_openbind_cofolding.py` |
 | Protenix | 2.0.0 | `protocol_protenix_cofolding.py` |
-| AlphaFold 3 | source checkout | `protocol_alphafold3_cofolding.py` |
+| AlphaFold 3 | 3.0.5+49 commits (`5870e09`) | `protocol_alphafold3_cofolding.py` |
 | Boltz-2 | 2.2.1 | `protocol_boltz_cofolding.py` |
 | Chai-1 | 0.6.1 | `protocol_chai_cofolding.py` |
 | IntelliFold | 2.0.2 | `protocol_intellifold_cofolding.py` |
