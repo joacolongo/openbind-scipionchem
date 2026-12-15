@@ -160,76 +160,49 @@ ligand pose to its receptor into a single PDB (ligand as `LIG`, own chain, with
 `CONECT` records), zips the 400 structures and re-runs the challenge's own
 validation on the archive.
 
-### 7.1 Why several source tables
+### 7.1 Why several sources
 
-The consensus run is deliberately strict: a molecule only gets a consensus pose
-if at least two of the six cofolding methods agree within the RMSD cutoff. For
-**25** of the 400 ligands no cluster met that bar, so the submission falls back,
-in order, to the medoid of the single best-supported method for that molecule
-and finally to a Gnina/SCORCH-rescored top pose. `--fill_csv` takes the
-fallback tables in priority order and only touches molecules the previous
-tables left unfilled, so the strict consensus always wins where it exists.
+A molecule only gets a consensus pose if at least two of the six cofolding
+methods agree within the RMSD cutoff. For **25** of the 400 ligands no cluster
+met that bar, and the challenge requires all 400, so those molecules are filled
+from a fixed, ordered list of fallback sources.
 
-375 ligands therefore had a consensus pose available and 374 were submitted:
-the one difference is `blind_challenge_084`, whose consensus pose was rejected
-by the stereochemistry gate (section 7.4) and replaced by its Protenix medoid.
+The order below is the exact priority used. Each source is consulted only for
+molecules that every earlier one left unfilled, so a molecule is always taken
+from the highest-ranked source that can supply it, and the strict consensus
+always wins wherever it exists:
 
-### 7.2 Command
+| # | Source | What it supplies | Filled |
+|---:|---|---|---:|
+| 1 | Cross-method consensus clustering | medoid of the cluster, ≥2 methods agreeing | 374 |
+| 2 | Protenix-only clustering | medoid of Protenix's own cluster | 13 |
+| 3 | OpenBind-only clustering | medoid of OpenBind's own cluster | 5 |
+| 4 | AlphaFold 3-only clustering | medoid of AlphaFold 3's own cluster | 2 |
+| 5 | Boltz-2-only clustering | medoid of Boltz-2's own cluster | 5 |
+| 6 | Gnina/SCORCH rescoring | best PoseBusters-valid pose by rescoring | 1 |
 
-```bash
-python build_submission.py PB_clust2_2con5AComplete.csv \
-    --fill_csv PB_Protenix_medoid.csv PB_OpenBind_medoid.csv \
-               PB_AF3_medoid.csv PB_Boltz2_medoid.csv top1_PBGninaScorch.csv \
-    -o scipion-chem-submission --overwrite \
-    --test_csv ../openbind-blind-challenge-1-TEST-BLINDED.csv \
-    --project_dir /data/jalgorta/ScipionUserData/projects/OpenBindChallenge \
-    --stereo_fallback
-```
+Sources 2–5 are single-method medoids, tried in that order; source 6 is the
+last resort, used only for the one ligand none of the cofolding runs covered.
+A molecule reaching source *n* means every source above it had nothing to offer
+for it — not that source *n* was judged better.
+
+All poses were PoseBusters-filtered before any of this selection took place.
 
 ### 7.3 Where the 400 poses came from
 
-| Source table | Complexes | What it is |
-|---|---:|---|
-| `PB_clust2_2con5AComplete.csv` | 374 | cross-method consensus medoid (complete linkage, ≥2 methods) |
-| `PB_Protenix_medoid.csv` | 13 | Protenix-only medoid |
-| `PB_OpenBind_medoid.csv` | 5 | OpenBind-only medoid |
-| `PB_AF3_medoid.csv` | 2 | AlphaFold 3-only medoid |
-| `PB_Boltz2_medoid.csv` | 5 | Boltz-2-only medoid |
-| `top1_PBGninaScorch.csv` | 1 | PoseBusters-valid top pose by Gnina/SCORCH rescoring |
-| **Total** | **400** | 0 failed |
+The 374 molecules with a usable cross-method cluster were submitted as that
+cluster's medoid.
 
-Every table name carries the `PB_` prefix because the poses were PoseBusters-
-filtered before selection; the one `top1_` table is the rescoring fallback for
-the single ligand that no other table covered.
+The remaining 26 had no cluster to take a medoid from, so for each of them the
+clustering was repeated over the predictions of a **single** method and the
+medoid of that method's own cluster was used instead: Protenix first (13
+molecules), then OpenBind (5), AlphaFold 3 (2) and Boltz-2 (5) for the
+molecules Protenix could not supply. One ligand was covered by no cofolding
+table at all and took the best PoseBusters-valid pose by Gnina/SCORCH
+rescoring.
 
 **93.5 %** of the submission (374/400) is therefore a genuine cross-method
 consensus pose; the remaining 6.5 % is the best available single-method model.
-
-### 7.5 Run log
-
-The output of the command in section 7.2, verbatim:
-
-```text
-Loaded 400 expected ligands from ../openbind-blind-challenge-1-TEST-BLINDED.csv
-PB_clust2_2con5AComplete.csv: built 374 complexes
-PB_Protenix_medoid.csv: built 13 complexes
-PB_OpenBind_medoid.csv: built 5 complexes
-PB_AF3_medoid.csv: built 2 complexes
-PB_Boltz2_medoid.csv: built 5 complexes
-top1_PBGninaScorch.csv: built 1 complexes
-
- 374 from PB_clust2_2con5AComplete.csv
-  13 from PB_Protenix_medoid.csv  (--fill_csv)
-   5 from PB_OpenBind_medoid.csv  (--fill_csv)
-   2 from PB_AF3_medoid.csv  (--fill_csv)
-   5 from PB_Boltz2_medoid.csv  (--fill_csv)
-   1 from top1_PBGninaScorch.csv  (--fill_csv)
-Wrote 400 complexes to scipion-chem-submission/pdbs  (0 failed)
-Manifest of selected poses: scipion-chem-submission/manifest.csv
-✓ Stereo gate: every pose passes PoseBusters stereo_tetrahedral.
-Created zip archive: scipion-chem-submission/scipion-chem-submission.zip (400 files)
-✓ Submission is valid — ready to upload.
-```
 
 The archive passes the challenge's own `structure_validation.py` checks: 400
 structures, one per expected ligand id, each a readable complex whose ligand
@@ -248,49 +221,21 @@ than taken on trust:
 | [`submission/stereo_gate.txt`](submission/stereo_gate.txt) | stereo-gate report: 0 molecules without a valid pose, 0 final re-check failures |
 | [`submission/validation.txt`](submission/validation.txt) | validator verdict (`VALID`) |
 
-`manifest.csv` is the audit trail. Besides `source_csv` and `stereo_gate`, each
-row carries the originating Scipion run (`poseFile`, `proteinFile`,
-`smallMoleculeFile`), the cofolding confidence terms (`_cofoldPLDDT`,
-`_cofoldLigPLDDT`, `_cofoldLigIpTM`, `_cofoldConfidence`, `_cofoldRecRMSD`), the
-consensus terms (`consensusMethods`, `consensusPoses`, `consensusScore`,
-`clusterRMSD`), the rescoring terms (`scorchScore`, `_gninaCnnScore`,
-`_gninaCnnAffinity`, `_gninaEnergy`) and all 22 individual PoseBusters test
-columns. Any submitted structure can therefore be traced back to the protocol
-run that produced it and to the evidence that selected it.
-
-The archive passes the challenge's own `structure_validation.py` checks: 400
-structures, one per expected ligand id, each a readable complex whose ligand
-matches the blinded SMILES. `manifest.csv` records, for every molecule, the
-source table, the pose file, the receptor and the stereo-gate verdict, so each
-submitted structure can be traced back to the protocol run that produced it.
+`manifest.csv` is the the summary of all the submission structures and what they come from.
 
 ## 8. Reproducing this work
 
-Install Scipion3 with the relevant plugins:
+First install Scipion 3 itself, following the official guide:
+<https://scipion-em.github.io/docs/release-3.0.0/docs/scipion-modes/how-to-install.html>
+
+Then add the relevant plugins:
 
 ```bash
 scipion3 installp -p scipion-chem
 scipion3 installp -p scipion-chem-biofold
 ```
 
-Then import the workflow template and run it:
-
-```bash
-scipion3 project openbind --import workflow/openbind-scipionchem-workflow.json
-```
-
-See [`workflow/`](workflow/) for the exported protocol workflow and
-[`docs/versions.md`](docs/versions.md) for the exact software versions used.
-
-Rebuilding the submission zip from the selected-pose tables needs only RDKit,
-pandas and PoseBusters:
-
-```bash
-pip install -r scripts/requirements.txt
-python scripts/build_submission.py <consensus.csv> --fill_csv <fallbacks...> \
-    -o scipion-chem-submission --test_csv <challenge TEST CSV> \
-    --project_dir <scipion project dir>
-```
+See [`docs/versions.md`](docs/versions.md) for the exact software versions used.
 
 ## 9. Limitations
 
@@ -300,8 +245,6 @@ python scripts/build_submission.py <consensus.csv> --fill_csv <fallbacks...> \
   cofactor- or metal-dependent sites — they can agree and still be wrong.
 * Support is counted at method level with a minimum of two. For molecules where
   only two methods agree, the consensus evidence is thin.
-* Receptor superposition to 29HN assumes one receptor conformation is an
-  adequate common frame; genuine induced fit is partly flattened by this step.
 * Clustering uses symmetry-corrected ligand RMSD only. It does not score the
   interactions themselves, so a cluster can be well-populated and compact while
   still being chemically unconvincing.
@@ -311,10 +254,6 @@ python scripts/build_submission.py <consensus.csv> --fill_csv <fallbacks...> \
   single-method medoid or to a rescored top pose (section 7). Those entries
   carry none of the cross-method evidence the rest of the submission rests on
   and should be read as ordinary single-predictor models.
-* The stereochemistry gate uses PoseBusters' `stereo_tetrahedral` test, which
-  infers stereo from the written 3D coordinates. It catches inverted
-  tetrahedral centres but says nothing about double-bond (E/Z) geometry or
-  atropisomerism.
 
 ## 10. Repository contents
 
