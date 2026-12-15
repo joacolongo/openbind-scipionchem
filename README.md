@@ -8,7 +8,7 @@ Method report for our entry to the **OpenBind Blind Challenge 1**
 400 protein–ligand complexes. The submitted archive and its per-molecule
 provenance are in [`submission/`](submission/); section 7 reports the results.
 
-**CONSENSUS COFOLDING APPROACH using Scipion-chem.** 
+**Consensus Cofolding approach using Scipion-chem.** 
 
 Rather than relying on a single structure
 predictor, we build a large consensus ensemble: every ligand is co-folded with
