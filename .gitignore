@@ -7,15 +7,17 @@ Tmp/
 settings
 project.sqlite
 
-# Large structural data — keep the repo to method and parameters
+# Large structural data — keep the repo to method, parameters and the submission itself
 *.cif
 *.mmcif
 *.pdb.gz
 *.sdf.gz
 *.tar.gz
-*.zip
 poses/
-submission/
+
+# The submitted archive and its manifest ARE tracked on purpose (see submission/).
+# Everything else produced by build_submission.py is not:
+submission/pdbs/
 
 # Python
 __pycache__/

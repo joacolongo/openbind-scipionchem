@@ -3,8 +3,10 @@
 Method report for our entry to the **OpenBind Blind Challenge 1**
 (<https://huggingface.co/spaces/openadmet/openbind-blind-challenge-1>).
 
-**Task.** Given one protein structure and 400 ligand SMILES, predict the atomic
-structure of the 400 protein–ligand complexes.
+**Task.** Given one protein structure and 400 ligand SMILES
+([`inputs/smiles.smi`](inputs/smiles.smi)), predict the atomic structure of the
+400 protein–ligand complexes. The submitted archive and its per-molecule
+provenance are in [`submission/`](submission/); section 7 reports the results.
 
 **Summary of the approach.** Rather than relying on a single structure
 predictor, we build a large consensus ensemble: every ligand is co-folded with
@@ -214,15 +216,61 @@ whole set immediately before zipping.
 final pass confirmed that **every pose in the submission passes
 `stereo_tetrahedral`**.
 
-### 7.5 Validation
+### 7.5 Run log
 
-```
+The output of the command in section 7.2, verbatim:
+
+```text
+Loaded 400 expected ligands from ../openbind-blind-challenge-1-TEST-BLINDED.csv
+PB_clust2_2con5AComplete.csv: built 374 complexes
+PB_Protenix_medoid.csv: built 13 complexes
+PB_OpenBind_medoid.csv: built 5 complexes
+PB_AF3_medoid.csv: built 2 complexes
+PB_Boltz2_medoid.csv: built 5 complexes
+top1_PBGninaScorch.csv: built 1 complexes
+
+Stereo gate: 1 molecules had >=1 pose rejected; 1 recovered with another pose,
+0 with no passing pose
+
+ 374 from PB_clust2_2con5AComplete.csv
+  13 from PB_Protenix_medoid.csv  (--fill_csv)
+   5 from PB_OpenBind_medoid.csv  (--fill_csv)
+   2 from PB_AF3_medoid.csv  (--fill_csv)
+   5 from PB_Boltz2_medoid.csv  (--fill_csv)
+   1 from top1_PBGninaScorch.csv  (--fill_csv)
 Wrote 400 complexes to scipion-chem-submission/pdbs  (0 failed)
 Manifest of selected poses: scipion-chem-submission/manifest.csv
-Stereo gate: every pose passes PoseBusters stereo_tetrahedral.
+✓ Stereo gate: every pose passes PoseBusters stereo_tetrahedral.
 Created zip archive: scipion-chem-submission/scipion-chem-submission.zip (400 files)
-Submission is valid - ready to upload.
+✓ Submission is valid — ready to upload.
 ```
+
+The archive passes the challenge's own `structure_validation.py` checks: 400
+structures, one per expected ligand id, each a readable complex whose ligand
+matches the blinded SMILES.
+
+### 7.6 Submitted files in this repository
+
+The exact submission is included, so the numbers above can be checked rather
+than taken on trust:
+
+| File | Contents |
+|---|---|
+| [`inputs/smiles.smi`](inputs/smiles.smi) | the 400 challenge ligands as `SMILES<TAB>blind_challenge_NNN`, the input to the whole pipeline |
+| [`submission/scipion-chem-submission.zip`](submission/scipion-chem-submission.zip) | the archive uploaded to the challenge: 400 `blind_challenge_NNN.pdb` complexes |
+| [`submission/manifest.csv`](submission/manifest.csv) | one row per submitted molecule, with full provenance |
+| [`submission/stereo_gate.txt`](submission/stereo_gate.txt) | stereo-gate report: 0 molecules without a valid pose, 0 final re-check failures |
+| [`submission/validation.txt`](submission/validation.txt) | validator verdict (`VALID`) |
+
+`manifest.csv` is the audit trail. Besides `source_csv` and `stereo_gate`, each
+row carries the originating Scipion run (`poseFile`, `proteinFile`,
+`smallMoleculeFile`), the cofolding confidence terms (`_cofoldPLDDT`,
+`_cofoldLigPLDDT`, `_cofoldLigIpTM`, `_cofoldConfidence`, `_cofoldRecRMSD`), the
+consensus terms (`consensusMethods`, `consensusPoses`, `consensusScore`,
+`clusterRMSD`), the rescoring terms (`scorchScore`, `_gninaCnnScore`,
+`_gninaCnnAffinity`, `_gninaEnergy`) and all 22 individual PoseBusters test
+columns. Any submitted structure can therefore be traced back to the protocol
+run that produced it and to the evidence that selected it.
 
 The archive passes the challenge's own `structure_validation.py` checks: 400
 structures, one per expected ligand id, each a readable complex whose ligand
@@ -285,12 +333,17 @@ python scripts/build_submission.py <consensus.csv> --fill_csv <fallbacks...> \
 ## 10. Repository contents
 
 ```
-README.md                          this method report
-scripts/build_submission.py        assembles, stereo-gates and validates the 400-complex zip
-scripts/requirements.txt           python deps for the submission script
-docs/clustering-parameters.md      clustering/alignment settings as run
-docs/versions.md                   software and model versions
-workflow/                          exported Scipion workflow
+README.md                             this method report
+inputs/smiles.smi                     the 400 challenge ligands (pipeline input)
+submission/scipion-chem-submission.zip the submitted 400-complex archive
+submission/manifest.csv               per-molecule provenance of every submitted pose
+submission/stereo_gate.txt            stereo-gate report
+submission/validation.txt             validator verdict
+scripts/build_submission.py           assembles, stereo-gates and validates the zip
+scripts/requirements.txt              python deps for the submission script
+docs/clustering-parameters.md         clustering/alignment settings as run
+docs/versions.md                      software and model versions
+workflow/                             exported Scipion workflow
 ```
 
 ## License
