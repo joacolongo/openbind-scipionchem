@@ -1,4 +1,4 @@
-# openbind-scipionchem
+# OpenBind Blind Challenge 1 - Zika NS2B-NS3 protease: scipion-chem
 
 Method report for our entry to the **OpenBind Blind Challenge 1**
 (<https://huggingface.co/spaces/openadmet/openbind-blind-challenge-1>).
